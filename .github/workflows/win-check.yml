@@ -1,0 +1,124 @@
+name: win-check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Session and desktop facts
+        shell: pwsh
+        run: |
+          $S = $env:GITHUB_STEP_SUMMARY
+          "## session" | Out-File -Append $S
+          "user: $env:USERNAME  session: $env:SESSIONNAME  interactive: $([Environment]::UserInteractive)" | Out-File -Append $S
+          (qwinsta 2>&1 | Out-String) | Out-File -Append $S
+          "explorer running: " + [bool](Get-Process explorer -ErrorAction SilentlyContinue) | Out-File -Append $S
+
+      - name: Download, verify, extract
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          $S = $env:GITHUB_STEP_SUMMARY
+          $base = "https://harves-ai.harves.workers.dev"
+          "## download" | Out-File -Append $S
+          $man = Invoke-RestMethod "$base/download/Opensky-version.json"
+          "manifest: " + ($man | ConvertTo-Json -Compress) | Out-File -Append $S
+          $zip = Join-Path $env:RUNNER_TEMP "eagle.zip"
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Invoke-WebRequest "$base/download/Opensky-laptop-Setup.zip" -OutFile $zip
+          "downloaded in " + [int]$sw.Elapsed.TotalSeconds + "s" | Out-File -Append $S
+          $h = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $zip).Length
+          "got  sha256=$h bytes=$size" | Out-File -Append $S
+          "want sha256=$($man.sha256) bytes=$($man.bytes) version=$($man.version)" | Out-File -Append $S
+          if ($h -eq $man.sha256 -and $size -eq [int64]$man.bytes) {
+            "SHA OK - the runner is testing the build the manifest serves" | Out-File -Append $S
+          } else {
+            "SHA MISMATCH - stopping here" | Out-File -Append $S
+            exit 1
+          }
+          Expand-Archive $zip -DestinationPath (Join-Path $env:RUNNER_TEMP "app") -Force
+          Get-ChildItem (Join-Path $env:RUNNER_TEMP "app") | ForEach-Object { "top: " + $_.Name } | Out-File -Append $S
+
+      - name: Launch the app
+        shell: pwsh
+        run: |
+          $S = $env:GITHUB_STEP_SUMMARY
+          "## launch" | Out-File -Append $S
+          $root = Join-Path $env:RUNNER_TEMP "app"
+          $exe = Get-ChildItem $root -Recurse -Filter "Opensky.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { "no Opensky.exe found" | Out-File -Append $S; exit 1 }
+          "exe: " + $exe.FullName | Out-File -Append $S
+          "asar sha256: " + (Get-FileHash (Join-Path $exe.DirectoryName "resources\app.asar") -Algorithm SHA256).Hash.ToLower() | Out-File -Append $S
+          $out = Join-Path $env:RUNNER_TEMP "app-out.log"
+          $err = Join-Path $env:RUNNER_TEMP "app-err.log"
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList "--no-sandbox","--disable-gpu" -WorkingDirectory $exe.DirectoryName -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          "started pid " + $p.Id | Out-File -Append $S
+          $prev = 0
+          foreach ($t in 10,20,30,45,60,90) {
+            Start-Sleep -Seconds ($t - $prev)
+            $prev = $t
+            $alive = -not $p.HasExited
+            "t=${t}s alive=$alive procs=" + ((Get-Process Opensky -ErrorAction SilentlyContinue | Measure-Object).Count) | Out-File -Append $S
+            if (-not $alive) { break }
+          }
+          "## windows" | Out-File -Append $S
+          Get-Process Opensky -ErrorAction SilentlyContinue | ForEach-Object {
+            "pid $($_.Id) title=[$($_.MainWindowTitle)] handle=$($_.MainWindowHandle)"
+          } | Out-File -Append $S
+          Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "win: $($_.ProcessName) [$($_.MainWindowTitle)]" } | Out-File -Append $S
+
+      - name: Capture log and screen
+        if: always()
+        shell: pwsh
+        run: |
+          $S = $env:GITHUB_STEP_SUMMARY
+          "## bridge log" | Out-File -Append $S
+          $log = Join-Path $env:APPDATA "Opensky\eagle-bridge.log"
+          if (Test-Path $log) {
+            "size: " + (Get-Item $log).Length | Out-File -Append $S
+            "```"
+            Get-Content $log -Tail 60 | Out-File -Append $S
+            "```"
+          } else {
+            "no eagle-bridge.log at $log" | Out-File -Append $S
+          }
+          "## app output" | Out-File -Append $S
+          "```"
+          $o = Join-Path $env:RUNNER_TEMP "app-out.log"
+          if (Test-Path $o) { Get-Content $o -Tail 40 | Out-File -Append $S }
+          $e = Join-Path $env:RUNNER_TEMP "app-err.log"
+          if (Test-Path $e) { Get-Content $e -Tail 40 | Out-File -Append $S }
+          "```"
+          try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save((Join-Path $env:RUNNER_TEMP "screen.png"))
+            "screenshot: $($b.Width)x$($b.Height)" | Out-File -Append $S
+          } catch {
+            "screenshot failed: $_" | Out-File -Append $S
+          }
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eagle-run
+          path: |
+            ${{ runner.temp }}/app-out.log
+            ${{ runner.temp }}/app-err.log
+            ${{ runner.temp }}/screen.png
+            ${{ env.APPDATA }}/Opensky/eagle-bridge.log
+          if-no-files-found: warn
