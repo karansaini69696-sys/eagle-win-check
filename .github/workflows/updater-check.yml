@@ -22,12 +22,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $stage 'Opensky.exe') -Force
           Set-Content -Path (Join-Path $stage 'VERSION.txt') -Value '0.6.31' -Encoding ascii
-          Compress-Archive -Path (Join-Path $root 'stage\*') -DestinationPath (Join-Path $root 'good.zip') -Force
+          Compress-Archive -Path (Join-Path $root 'stage\Opensky-0.6.31-win-x64') -DestinationPath (Join-Path $root 'good.zip') -Force
           # a zip that unpacks without an exe in it
           $stage2 = Join-Path $root 'stage2\Opensky-0.6.31-win-x64'
           New-Item -ItemType Directory -Force -Path $stage2 | Out-Null
           Set-Content -Path (Join-Path $stage2 'NOTES.txt') -Value 'no exe here' -Encoding ascii
-          Compress-Archive -Path (Join-Path $root 'stage2\*') -DestinationPath (Join-Path $root 'noexe.zip') -Force
+          Compress-Archive -Path (Join-Path $root 'stage2\Opensky-0.6.31-win-x64') -DestinationPath (Join-Path $root 'noexe.zip') -Force
           # a truncated zip
           $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'good.zip'))
           [IO.File]::WriteAllBytes((Join-Path $root 'truncated.zip'), $bytes[0..([int]($bytes.Length/2))])
@@ -48,6 +48,9 @@ jobs:
           while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
           Start-Sleep -Seconds 2
           Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Write-Output ('helper exit ' + $p.ExitCode)
+          Get-ChildItem -Recurse $parent | Select-Object FullName | Out-String | Write-Output
+          if (Test-Path (Join-Path $parent 'update.log')) { Get-Content (Join-Path $parent 'update.log') | Write-Output }
           $newDir = Join-Path $parent 'Opensky-0.6.31-win-x64'
           $ok = $true
           if (-not (Test-Path (Join-Path $newDir 'Opensky.exe'))) { Write-Error 'new build did not land'; $ok = $false }
