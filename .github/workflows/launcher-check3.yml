@@ -1,4 +1,4 @@
-name: launcher-check3
+name: launcher-check4
 on:
   workflow_dispatch:
 jobs:
@@ -32,9 +32,11 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\A-match'
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'A-match.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'A-match.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput 'NUL' -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
@@ -46,9 +48,11 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\B-mismatch'
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput 'NUL' -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
@@ -61,9 +65,11 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\C-noversion'
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'C-noversion.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'C-noversion.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput 'NUL' -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
