@@ -6,77 +6,99 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - name: Build three folder cases and run the launcher in each
+      - name: Build three folder cases
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $batB64 = 'QGVjaG8gb2ZmDQpzZXRsb2NhbCBlbmFibGVkZWxheWVkZXhwYW5zaW9uDQp0aXRsZSBFQUdMRSBMYXB0b3ANCg0Kc2V0ICJIRVJFPSV+ZHAwIg0Kc2V0ICJFWEU9Ig0Kc2V0ICJGT0xERVI9Ig0Kc2V0ICJCVUlMRD0iDQoNCnJlbSBUaGUgYXBwIGZvbGRlciBuZXh0IHRvIHRoaXMgZmlsZSwgYW5kIHRoZSBidWlsZCB2ZXJzaW9uIGl0IHNheXMgaXQgaXMuDQpmb3IgL2QgJSVEIGluICgiJUhFUkUlT3BlbnNreSoiKSBkbyAoDQogIGlmIGV4aXN0ICIlJX5mRFxPcGVuc2t5LmV4ZSIgaWYgbm90IGRlZmluZWQgRVhFICgNCiAgICBzZXQgIkVYRT0lJX5mRFxPcGVuc2t5LmV4ZSINCiAgICBzZXQgIkZPTERFUj0lJX5ueEQiDQogICAgaWYgZXhpc3QgIiUlfmZEXFZFUlNJT04udHh0IiAoDQogICAgICBmb3IgL2YgInVzZWJhY2txIGRlbGltcz0iICUlViBpbiAoIiUlfmZEXFZFUlNJT04udHh0IikgZG8gaWYgbm90IGRlZmluZWQgQlVJTEQgc2V0ICJCVUlMRD0lJVYiDQogICAgKQ0KICApDQopDQoNCmlmIG5vdCBkZWZpbmVkIEVYRSBnb3RvIG5vZXhlDQoNCnJlbSBGb2xkZXIgbmFtZSBsb29rcyBsaWtlIE9wZW5za3ktMC42LjMxLXdpbi14NjQ7IHRoZSB2ZXJzaW9uIGlzIHRoZSBzZWNvbmQgdG9rZW4uDQpzZXQgIkZPTERFUlZFUj0iDQpmb3IgL2YgInRva2Vucz0yIGRlbGltcz0tIiAlJVYgaW4gKCIhRk9MREVSISIpIGRvIHNldCAiRk9MREVSVkVSPSUlViINCmlmIG5vdCBkZWZpbmVkIEZPTERFUlZFUiBzZXQgIkZPTERFUlZFUj11bmtub3duIg0KDQpyZW0gVGhlIHRhc2tiYXIgYW5kIHRpdGxlIGJhciBzYXkgd2hpY2ggYnVpbGQgdGhpcyBpcywgd2l0aG91dCBvcGVuaW5nIGFueXRoaW5nLg0KdGl0bGUgRUFHTEUgTGFwdG9wICFGT0xERVJWRVIhDQoNCmlmIG5vdCBkZWZpbmVkIEJVSUxEICgNCiAgZWNoby4NCiAgZWNobyAgIFRoaXMgZm9sZGVyIGRvZXMgbm90IHNheSB3aGljaCBidWlsZCBpdCBpcyAtIHRoZXJlIGlzIG5vIFZFUlNJT04udHh0Lg0KICBlY2hvICAgVGhhdCBtZWFucyBpdCBpcyBhbiBvbGRlciBkb3dubG9hZC4gU3RhcnRpbmcgaXQgYW55d2F5Lg0KICBlY2hvICAgSWYgeW91IG1lYW50IHRvIHJ1biBhIG5ld2VyIGJ1aWxkLCBjbG9zZSB0aGlzIGFuZCBvcGVuIHRoZSBuZXdlciBmb2xkZXIuDQogIGVjaG8uDQopIGVsc2UgKA0KICBpZiAvaSBub3QgIiFCVUlMRCEiPT0iIUZPTERFUlZFUiEiICgNCiAgICBlY2hvLg0KICAgIGVjaG8gICBTVE9QUEVEIC0gd3JvbmcgZm9sZGVyLg0KICAgIGVjaG8uDQogICAgZWNobyAgIFRoaXMgZm9sZGVyIGlzIGNhbGxlZCAhRk9MREVSISwNCiAgICBlY2hvICAgYnV0IHRoZSBhcHAgaW5zaWRlIGl0IGlzIHZlcnNpb24gIUJVSUxEIS4NCiAgICBlY2hvICAgVGhvc2UgZG8gbm90IG1hdGNoLCBzbyBzdGFydGluZyBpdCB3b3VsZCBydW4gYSBkaWZmZXJlbnQgYnVpbGQgdGhhbg0KICAgIGVjaG8gICB0aGUgb25lIHRoaXMgZm9sZGVyIGNsYWltcyB0byBiZS4NCiAgICBlY2hvLg0KICAgIGVjaG8gICBXaGF0IHRvIGRvOiBvcGVuIHRoZSBmb2xkZXIgbmFtZWQgZm9yIHRoZSB2ZXJzaW9uIHlvdSBhY3R1YWxseQ0KICAgIGVjaG8gICB3YW50IF4oaXQgd2lsbCBzYXkgdGhhdCB2ZXJzaW9uIGluIGl0cyBuYW1lXiksIGFuZCBkb3VibGUtY2xpY2sgdGhlDQogICAgZWNobyAgICIxIC0gU1RBUlQgRUFHTEUuYmF0IiBpbnNpZGUgaXQuIElmIHlvdSBhcmUgbm90IHN1cmUgd2hpY2ggb25lIHlvdQ0KICAgIGVjaG8gICBkb3dubG9hZGVkLCBkb3dubG9hZCBpdCBhZ2FpbiBhbmQgZXh0cmFjdCBpdCBmcmVzaC4NCiAgICBlY2hvLg0KICAgIHBhdXNlDQogICAgZXhpdCAvYiAxDQogICkNCikNCg0KcmVtIFR3byBjb3BpZXMgb2YgdGhlIGFwcCBjYW5ub3QgcnVuIHRvZ2V0aGVyOiBhbiBvbGRlciBjb3B5IGxlZnQgaW4gdGhlIHRyYXkNCnJlbSBtYWtlcyB0aGUgbmV3IG9uZSBxdWl0IHNpbGVudGx5LiBDbG9zZSBhbnkgcnVubmluZyBjb3B5IGZpcnN0Lg0KdGFza2tpbGwgL0YgL0lNIE9wZW5za3kuZXhlID5udWwgMj4mMQ0KcGluZyAtbiAzIDEyNy4wLjAuMSA+bnVsDQoNCnJlbSBDbGVhciB0aGUgImRvd25sb2FkZWQgZnJvbSB0aGUgaW50ZXJuZXQiIGZsYWcgc28gV2luZG93cyBzdG9wcyB3YXJuaW5nLg0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICJHZXQtQ2hpbGRJdGVtIC1MaXRlcmFsUGF0aCAnJX5kcDAnIC1SZWN1cnNlIC1GaWxlIC1FcnJvckFjdGlvbiBTaWxlbnRseUNvbnRpbnVlIHwgVW5ibG9jay1GaWxlIC1FcnJvckFjdGlvbiBTaWxlbnRseUNvbnRpbnVlIiA+bnVsIDI+JjENCg0KZWNobyAgIFN0YXJ0aW5nIEVBR0xFIExhcHRvcCAhRk9MREVSVkVSISAtIHRoZSBhcHAgc2l0cyBpbiB0aGUgdHJheSBuZWFyIHRoZSBjbG9jay4NCnN0YXJ0ICIiICIlRVhFJSINCnBpbmcgLW4gNyAxMjcuMC4wLjEgPm51bA0KZXhpdCAvYiAwDQoNCjpub2V4ZQ0KZWNoby4NCmVjaG8gICBUaGUgT3BlbnNreSBhcHAgZm9sZGVyIGlzIG5vdCBuZXh0IHRvIHRoaXMgZmlsZS4NCmVjaG8gICBFeHRyYWN0IHRoZSB3aG9sZSB6aXAgZmlyc3QsIHRoZW4gcnVuIHRoaXMgZmlsZSBmcm9tIGluc2lkZSB0aGUgZm9sZGVyLg0KZWNoby4NCnBhdXNlDQpleGl0IC9iIDENCg=='
           $root = Join-Path $env:RUNNER_TEMP 'lcheck'
-          Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue
+          if (Test-Path $root) { Remove-Item -Recurse -Force $root }
           $cases = @(
             @{ name = 'A-match';    folder = 'Opensky-0.6.31-win-x64'; version = '0.6.31' },
             @{ name = 'B-mismatch'; folder = 'Opensky-0.6.27-win-x64'; version = '0.6.31' },
             @{ name = 'C-noversion';folder = 'Opensky-0.6.29-win-x64'; version = $null }
           )
-          foreach ($c in $cases) {{
+          foreach ($c in $cases) {
             $dir = Join-Path $root $c.name
             $app = Join-Path $dir $c.folder
             New-Item -ItemType Directory -Force -Path $app | Out-Null
             [IO.File]::WriteAllBytes((Join-Path $dir '1 - START EAGLE.bat'), [Convert]::FromBase64String($batB64))
-            Copy-Item "$env:SystemRoot\System32\cmd.exe" (Join-Path $app 'Opensky.exe') -Force
-            if ($c.version) {{ Set-Content -Path (Join-Path $app 'VERSION.txt') -Value $c.version -Encoding ascii }}
-          }}
-          Write-Output 'CASES BUILT'
+            Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $app 'Opensky.exe') -Force
+            if ($c.version) { Set-Content -Path (Join-Path $app 'VERSION.txt') -Value $c.version -Encoding ascii }
+            Write-Output ("built " + $dir)
+          }
 
       - name: Case A - matching folder and version starts
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\A-match'
-          Push-Location $dir
-          $out = cmd /c "`"1 - START EAGLE.bat`" < nul" 2>&1 | Out-String
-          $code = $LASTEXITCODE
-          Pop-Location
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
+          $outFile = Join-Path $env:RUNNER_TEMP 'A-match.out.txt'
+          $errFile = Join-Path $env:RUNNER_TEMP 'A-match.err.txt'
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
-          Write-Output "EXIT=$code"
-          if ($code -ne 0) {{ Write-Error "expected exit 0, got $code"; exit 1 }}
-          if ($out -notmatch 'Starting EAGLE Laptop 0\.6\.31') {{ Write-Error 'did not announce the version'; exit 1 }}
-          if ($out -match 'STOPPED') {{ Write-Error 'refused a matching folder'; exit 1 }}
-          Write-Output 'CASE A PASS'
-
+          Write-Output ("EXIT=" + $p.ExitCode)
+          if ($p.ExitCode -ne 0) { Write-Error "expected exit 0, got $($p.ExitCode)"; exit 1 }
+          if ($out -notmatch 'Starting EAGLE Laptop 0\.6\.31') { Write-Error 'did not announce the version'; exit 1 }
+          if ($out -match 'STOPPED') { Write-Error 'refused a matching folder'; exit 1 }
+          Write-Output 'CASE A PASS' 
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @("### Case A", '```', $out.Trim(), '```', ("EXIT=" + $p.ExitCode))
       - name: Case B - mismatched folder refuses with a message he can act on
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\B-mismatch'
-          Push-Location $dir
-          $out = cmd /c "`"1 - START EAGLE.bat`" < nul" 2>&1 | Out-String
-          $code = $LASTEXITCODE
-          Pop-Location
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
+          $outFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.out.txt'
+          $errFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.err.txt'
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
-          Write-Output "EXIT=$code"
-          if ($code -ne 1) {{ Write-Error "expected exit 1, got $code"; exit 1 }}
-          if ($out -notmatch 'STOPPED - wrong folder') {{ Write-Error 'no refusal'; exit 1 }}
-          if ($out -notmatch 'app inside it is version 0\.6\.31') {{ Write-Error 'refusal did not name the real build'; exit 1 }}
-          if ($out -notmatch 'What to do:') {{ Write-Error 'refusal did not say what to do'; exit 1 }}
-          Write-Output 'CASE B PASS'
-
+          Write-Output ("EXIT=" + $p.ExitCode)
+          if ($p.ExitCode -ne 1) { Write-Error "expected exit 1, got $($p.ExitCode)"; exit 1 }
+          if ($out -notmatch 'STOPPED - wrong folder') { Write-Error 'no refusal'; exit 1 }
+          if ($out -notmatch 'app inside it is version 0\.6\.31') { Write-Error 'refusal did not name the real build'; exit 1 }
+          if ($out -notmatch 'What to do:') { Write-Error 'refusal did not say what to do'; exit 1 }
+          Write-Output 'CASE B PASS' 
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @("### Case B", '```', $out.Trim(), '```', ("EXIT=" + $p.ExitCode))
       - name: Case C - a folder with no VERSION.txt still starts
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'lcheck\C-noversion'
-          Push-Location $dir
-          $out = cmd /c "`"1 - START EAGLE.bat`" < nul" 2>&1 | Out-String
-          $code = $LASTEXITCODE
-          Pop-Location
+          $empty = Join-Path $env:RUNNER_TEMP 'empty.txt'
+          if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
+          $outFile = Join-Path $env:RUNNER_TEMP 'C-noversion.out.txt'
+          $errFile = Join-Path $env:RUNNER_TEMP 'C-noversion.err.txt'
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
-          Write-Output "EXIT=$code"
-          if ($code -ne 0) {{ Write-Error "expected exit 0, got $code"; exit 1 }}
-          if ($out -notmatch 'does not say which build it is') {{ Write-Error 'did not explain the missing version file'; exit 1 }}
-          if ($out -notmatch 'Starting EAGLE Laptop 0\.6\.29') {{ Write-Error 'did not start the older folder'; exit 1 }}
-          Write-Output 'CASE C PASS'
-
+          Write-Output ("EXIT=" + $p.ExitCode)
+          if ($p.ExitCode -ne 0) { Write-Error "expected exit 0, got $($p.ExitCode)"; exit 1 }
+          if ($out -notmatch 'does not say which build it is') { Write-Error 'did not explain the missing version file'; exit 1 }
+          if ($out -notmatch 'Starting EAGLE Laptop 0\.6\.29') { Write-Error 'did not start the older folder'; exit 1 }
+          Write-Output 'CASE C PASS' 
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @("### Case C", '```', $out.Trim(), '```', ("EXIT=" + $p.ExitCode))
       - name: Title carries the version (static)
         shell: pwsh
         run: |
           $bat = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('QGVjaG8gb2ZmDQpzZXRsb2NhbCBlbmFibGVkZWxheWVkZXhwYW5zaW9uDQp0aXRsZSBFQUdMRSBMYXB0b3ANCg0Kc2V0ICJIRVJFPSV+ZHAwIg0Kc2V0ICJFWEU9Ig0Kc2V0ICJGT0xERVI9Ig0Kc2V0ICJCVUlMRD0iDQoNCnJlbSBUaGUgYXBwIGZvbGRlciBuZXh0IHRvIHRoaXMgZmlsZSwgYW5kIHRoZSBidWlsZCB2ZXJzaW9uIGl0IHNheXMgaXQgaXMuDQpmb3IgL2QgJSVEIGluICgiJUhFUkUlT3BlbnNreSoiKSBkbyAoDQogIGlmIGV4aXN0ICIlJX5mRFxPcGVuc2t5LmV4ZSIgaWYgbm90IGRlZmluZWQgRVhFICgNCiAgICBzZXQgIkVYRT0lJX5mRFxPcGVuc2t5LmV4ZSINCiAgICBzZXQgIkZPTERFUj0lJX5ueEQiDQogICAgaWYgZXhpc3QgIiUlfmZEXFZFUlNJT04udHh0IiAoDQogICAgICBmb3IgL2YgInVzZWJhY2txIGRlbGltcz0iICUlViBpbiAoIiUlfmZEXFZFUlNJT04udHh0IikgZG8gaWYgbm90IGRlZmluZWQgQlVJTEQgc2V0ICJCVUlMRD0lJVYiDQogICAgKQ0KICApDQopDQoNCmlmIG5vdCBkZWZpbmVkIEVYRSBnb3RvIG5vZXhlDQoNCnJlbSBGb2xkZXIgbmFtZSBsb29rcyBsaWtlIE9wZW5za3ktMC42LjMxLXdpbi14NjQ7IHRoZSB2ZXJzaW9uIGlzIHRoZSBzZWNvbmQgdG9rZW4uDQpzZXQgIkZPTERFUlZFUj0iDQpmb3IgL2YgInRva2Vucz0yIGRlbGltcz0tIiAlJVYgaW4gKCIhRk9MREVSISIpIGRvIHNldCAiRk9MREVSVkVSPSUlViINCmlmIG5vdCBkZWZpbmVkIEZPTERFUlZFUiBzZXQgIkZPTERFUlZFUj11bmtub3duIg0KDQpyZW0gVGhlIHRhc2tiYXIgYW5kIHRpdGxlIGJhciBzYXkgd2hpY2ggYnVpbGQgdGhpcyBpcywgd2l0aG91dCBvcGVuaW5nIGFueXRoaW5nLg0KdGl0bGUgRUFHTEUgTGFwdG9wICFGT0xERVJWRVIhDQoNCmlmIG5vdCBkZWZpbmVkIEJVSUxEICgNCiAgZWNoby4NCiAgZWNobyAgIFRoaXMgZm9sZGVyIGRvZXMgbm90IHNheSB3aGljaCBidWlsZCBpdCBpcyAtIHRoZXJlIGlzIG5vIFZFUlNJT04udHh0Lg0KICBlY2hvICAgVGhhdCBtZWFucyBpdCBpcyBhbiBvbGRlciBkb3dubG9hZC4gU3RhcnRpbmcgaXQgYW55d2F5Lg0KICBlY2hvICAgSWYgeW91IG1lYW50IHRvIHJ1biBhIG5ld2VyIGJ1aWxkLCBjbG9zZSB0aGlzIGFuZCBvcGVuIHRoZSBuZXdlciBmb2xkZXIuDQogIGVjaG8uDQopIGVsc2UgKA0KICBpZiAvaSBub3QgIiFCVUlMRCEiPT0iIUZPTERFUlZFUiEiICgNCiAgICBlY2hvLg0KICAgIGVjaG8gICBTVE9QUEVEIC0gd3JvbmcgZm9sZGVyLg0KICAgIGVjaG8uDQogICAgZWNobyAgIFRoaXMgZm9sZGVyIGlzIGNhbGxlZCAhRk9MREVSISwNCiAgICBlY2hvICAgYnV0IHRoZSBhcHAgaW5zaWRlIGl0IGlzIHZlcnNpb24gIUJVSUxEIS4NCiAgICBlY2hvICAgVGhvc2UgZG8gbm90IG1hdGNoLCBzbyBzdGFydGluZyBpdCB3b3VsZCBydW4gYSBkaWZmZXJlbnQgYnVpbGQgdGhhbg0KICAgIGVjaG8gICB0aGUgb25lIHRoaXMgZm9sZGVyIGNsYWltcyB0byBiZS4NCiAgICBlY2hvLg0KICAgIGVjaG8gICBXaGF0IHRvIGRvOiBvcGVuIHRoZSBmb2xkZXIgbmFtZWQgZm9yIHRoZSB2ZXJzaW9uIHlvdSBhY3R1YWxseQ0KICAgIGVjaG8gICB3YW50IF4oaXQgd2lsbCBzYXkgdGhhdCB2ZXJzaW9uIGluIGl0cyBuYW1lXiksIGFuZCBkb3VibGUtY2xpY2sgdGhlDQogICAgZWNobyAgICIxIC0gU1RBUlQgRUFHTEUuYmF0IiBpbnNpZGUgaXQuIElmIHlvdSBhcmUgbm90IHN1cmUgd2hpY2ggb25lIHlvdQ0KICAgIGVjaG8gICBkb3dubG9hZGVkLCBkb3dubG9hZCBpdCBhZ2FpbiBhbmQgZXh0cmFjdCBpdCBmcmVzaC4NCiAgICBlY2hvLg0KICAgIHBhdXNlDQogICAgZXhpdCAvYiAxDQogICkNCikNCg0KcmVtIFR3byBjb3BpZXMgb2YgdGhlIGFwcCBjYW5ub3QgcnVuIHRvZ2V0aGVyOiBhbiBvbGRlciBjb3B5IGxlZnQgaW4gdGhlIHRyYXkNCnJlbSBtYWtlcyB0aGUgbmV3IG9uZSBxdWl0IHNpbGVudGx5LiBDbG9zZSBhbnkgcnVubmluZyBjb3B5IGZpcnN0Lg0KdGFza2tpbGwgL0YgL0lNIE9wZW5za3kuZXhlID5udWwgMj4mMQ0KcGluZyAtbiAzIDEyNy4wLjAuMSA+bnVsDQoNCnJlbSBDbGVhciB0aGUgImRvd25sb2FkZWQgZnJvbSB0aGUgaW50ZXJuZXQiIGZsYWcgc28gV2luZG93cyBzdG9wcyB3YXJuaW5nLg0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICJHZXQtQ2hpbGRJdGVtIC1MaXRlcmFsUGF0aCAnJX5kcDAnIC1SZWN1cnNlIC1GaWxlIC1FcnJvckFjdGlvbiBTaWxlbnRseUNvbnRpbnVlIHwgVW5ibG9jay1GaWxlIC1FcnJvckFjdGlvbiBTaWxlbnRseUNvbnRpbnVlIiA+bnVsIDI+JjENCg0KZWNobyAgIFN0YXJ0aW5nIEVBR0xFIExhcHRvcCAhRk9MREVSVkVSISAtIHRoZSBhcHAgc2l0cyBpbiB0aGUgdHJheSBuZWFyIHRoZSBjbG9jay4NCnN0YXJ0ICIiICIlRVhFJSINCnBpbmcgLW4gNyAxMjcuMC4wLjEgPm51bA0KZXhpdCAvYiAwDQoNCjpub2V4ZQ0KZWNoby4NCmVjaG8gICBUaGUgT3BlbnNreSBhcHAgZm9sZGVyIGlzIG5vdCBuZXh0IHRvIHRoaXMgZmlsZS4NCmVjaG8gICBFeHRyYWN0IHRoZSB3aG9sZSB6aXAgZmlyc3QsIHRoZW4gcnVuIHRoaXMgZmlsZSBmcm9tIGluc2lkZSB0aGUgZm9sZGVyLg0KZWNoby4NCnBhdXNlDQpleGl0IC9iIDENCg=='))
-          if ($bat -notmatch 'title EAGLE Laptop !FOLDERVER!') {{ Write-Error 'title line missing the version token'; exit 1 }}
+          if ($bat -notmatch 'title EAGLE Laptop !FOLDERVER!') { Write-Error 'title line missing the version token'; exit 1 }
           Write-Output 'TITLE PASS'
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value '### Title check: PASS'
