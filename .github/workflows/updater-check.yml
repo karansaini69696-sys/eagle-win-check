@@ -1,0 +1,99 @@
+name: updater-check
+on:
+  workflow_dispatch:
+jobs:
+  updater:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Build fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'upd'
+          if (Test-Path $root) { Remove-Item -Recurse -Force $root }
+          $parent = Join-Path $root 'EAGLE'
+          $old = 'Opensky-0.6.30-win-x64'
+          New-Item -ItemType Directory -Force -Path (Join-Path $parent $old) | Out-Null
+          Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $parent "$old\Opensky.exe") -Force
+          Set-Content -Path (Join-Path $parent "$old\VERSION.txt") -Value '0.6.30' -Encoding ascii
+          # a good new build: stub exe plus VERSION.txt
+          $stage = Join-Path $root 'stage\Opensky-0.6.31-win-x64'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $stage 'Opensky.exe') -Force
+          Set-Content -Path (Join-Path $stage 'VERSION.txt') -Value '0.6.31' -Encoding ascii
+          Compress-Archive -Path (Join-Path $root 'stage\*') -DestinationPath (Join-Path $root 'good.zip') -Force
+          # a zip that unpacks without an exe in it
+          $stage2 = Join-Path $root 'stage2\Opensky-0.6.31-win-x64'
+          New-Item -ItemType Directory -Force -Path $stage2 | Out-Null
+          Set-Content -Path (Join-Path $stage2 'NOTES.txt') -Value 'no exe here' -Encoding ascii
+          Compress-Archive -Path (Join-Path $root 'stage2\*') -DestinationPath (Join-Path $root 'noexe.zip') -Force
+          # a truncated zip
+          $bytes = [IO.File]::ReadAllBytes((Join-Path $root 'good.zip'))
+          [IO.File]::WriteAllBytes((Join-Path $root 'truncated.zip'), $bytes[0..([int]($bytes.Length/2))])
+          Write-Output ('fixtures in ' + $root)
+          Get-ChildItem $root | Select-Object Name,Length | Format-Table -AutoSize | Out-String | Write-Output
+
+      - name: Case A - a good build swaps in, writes VERSION.txt, keeps the old folder
+        shell: pwsh
+        run: |
+          $tpl = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('QGVjaG8gb2ZmDQpzZXRsb2NhbCBlbmFibGVkZWxheWVkZXhwYW5zaW9uDQpyZW0gV3JpdHRlbiBieSB0aGUgRUFHTEUgdXBkYXRlci4gQXBwbGllcyBvbmUgc3RhZ2VkIHVwZGF0ZSwgdGhlbiBkZWxldGVzIGl0c2VsZi4NCnNldCAiWklQPV9fWklQX18iDQpzZXQgIlBBUkVOVD1fX1BBUkVOVF9fIg0Kc2V0ICJORVc9X19ORVdfXyINCnJlbSB3YWl0IGZvciB0aGUgcnVubmluZyBhcHAgdG8gZXhpdCwgdXAgdG8gdHdvIG1pbnV0ZXMNCnNldCAvYSB0cmllcz0wDQo6d2FpdA0KdGFza2xpc3QgL2ZpICJpbWFnZW5hbWUgZXEgT3BlbnNreS5leGUiIHwgZmluZCAvaSAiT3BlbnNreS5leGUiID5udWwgJiYgKA0KICBzZXQgL2EgdHJpZXMrPTENCiAgaWYgIXRyaWVzISBHRVEgNjAgZ290byBnaXZldXANCiAgcGluZyAtbiAzIDEyNy4wLjAuMSA+bnVsDQogIGdvdG8gd2FpdA0KKQ0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICJFeHBhbmQtQXJjaGl2ZSAtTGl0ZXJhbFBhdGggJyVaSVAlJyAtRGVzdGluYXRpb25QYXRoICclUEFSRU5UJScgLUZvcmNlIiA+PiIlUEFSRU5UJVx1cGRhdGUubG9nIiAyPiYxDQppZiBub3QgZXhpc3QgIiVQQVJFTlQlXCVORVclXE9wZW5za3kuZXhlIiBnb3RvIGdpdmV1cA0KPiAiJVBBUkVOVCVcJU5FVyVcVkVSU0lPTi50eHQiIGVjaG8gX19WRVJTSU9OX18NCnJlbSBsZWF2ZSB0aGUgb2xkIGZvbGRlciBpbiBwbGFjZTogYSBmYWlsZWQgZmlyc3Qgc3RhcnQgc3RpbGwgaGFzIHNvbWV0aGluZyB0byBvcGVuDQpzdGFydCAiIiAiJVBBUkVOVCVcJU5FVyVcT3BlbnNreS5leGUiDQpwaW5nIC1uIDYgMTI3LjAuMC4xID5udWwNCmRlbCAvZiAvcSAiJVpJUCUiID5udWwgMj4mMQ0KZXhpdCAvYiAwDQo6Z2l2ZXVwDQo+PiAiJVBBUkVOVCVcdXBkYXRlLmxvZyIgZWNobyB1cGRhdGUgZGlkIG5vdCBhcHBseTogJURBVEUlICVUSU1FJQ0KZXhpdCAvYiAxDQo='))
+          $root = Join-Path $env:RUNNER_TEMP 'upd'
+          $parent = Join-Path $root 'EAGLE'
+          $bat = $tpl.Replace('__ZIP__', (Join-Path $root 'good.zip')).Replace('__PARENT__', $parent).Replace('__NEW__', 'Opensky-0.6.31-win-x64').Replace('__VERSION__', '0.6.31')
+          $helper = Join-Path $root 'helper-A.bat'
+          Set-Content -Path $helper -Value $bat -Encoding ascii -NoNewline
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('"' + $helper + '"') -NoNewWindow -PassThru
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          Start-Sleep -Seconds 2
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $newDir = Join-Path $parent 'Opensky-0.6.31-win-x64'
+          $ok = $true
+          if (-not (Test-Path (Join-Path $newDir 'Opensky.exe'))) { Write-Error 'new build did not land'; $ok = $false }
+          if (-not (Test-Path (Join-Path $newDir 'VERSION.txt'))) { Write-Error 'no VERSION.txt in the new folder'; $ok = $false }
+          else { $v = (Get-Content (Join-Path $newDir 'VERSION.txt') -Raw).Trim(); Write-Output ('VERSION.txt = ' + $v); if ($v -ne '0.6.31') { Write-Error 'VERSION.txt is wrong'; $ok = $false } }
+          if (-not (Test-Path (Join-Path $parent 'Opensky-0.6.30-win-x64\Opensky.exe'))) { Write-Error 'old folder was removed'; $ok = $false }
+          $log = Join-Path $parent 'update.log'
+          if ((Test-Path $log) -and ((Get-Content $log -Raw) -match 'did not apply')) { Write-Error 'helper reported a failure on a good build'; $ok = $false }
+          if (-not $ok) { exit 1 }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @('### Case A', '```', 'new folder has Opensky.exe and VERSION.txt ' + $v, 'old folder still present', 'helper exit ' + $p.ExitCode, '```')
+
+      - name: Case B - a zip with no exe in it is refused
+        shell: pwsh
+        run: |
+          $tpl = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('QGVjaG8gb2ZmDQpzZXRsb2NhbCBlbmFibGVkZWxheWVkZXhwYW5zaW9uDQpyZW0gV3JpdHRlbiBieSB0aGUgRUFHTEUgdXBkYXRlci4gQXBwbGllcyBvbmUgc3RhZ2VkIHVwZGF0ZSwgdGhlbiBkZWxldGVzIGl0c2VsZi4NCnNldCAiWklQPV9fWklQX18iDQpzZXQgIlBBUkVOVD1fX1BBUkVOVF9fIg0Kc2V0ICJORVc9X19ORVdfXyINCnJlbSB3YWl0IGZvciB0aGUgcnVubmluZyBhcHAgdG8gZXhpdCwgdXAgdG8gdHdvIG1pbnV0ZXMNCnNldCAvYSB0cmllcz0wDQo6d2FpdA0KdGFza2xpc3QgL2ZpICJpbWFnZW5hbWUgZXEgT3BlbnNreS5leGUiIHwgZmluZCAvaSAiT3BlbnNreS5leGUiID5udWwgJiYgKA0KICBzZXQgL2EgdHJpZXMrPTENCiAgaWYgIXRyaWVzISBHRVEgNjAgZ290byBnaXZldXANCiAgcGluZyAtbiAzIDEyNy4wLjAuMSA+bnVsDQogIGdvdG8gd2FpdA0KKQ0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICJFeHBhbmQtQXJjaGl2ZSAtTGl0ZXJhbFBhdGggJyVaSVAlJyAtRGVzdGluYXRpb25QYXRoICclUEFSRU5UJScgLUZvcmNlIiA+PiIlUEFSRU5UJVx1cGRhdGUubG9nIiAyPiYxDQppZiBub3QgZXhpc3QgIiVQQVJFTlQlXCVORVclXE9wZW5za3kuZXhlIiBnb3RvIGdpdmV1cA0KPiAiJVBBUkVOVCVcJU5FVyVcVkVSU0lPTi50eHQiIGVjaG8gX19WRVJTSU9OX18NCnJlbSBsZWF2ZSB0aGUgb2xkIGZvbGRlciBpbiBwbGFjZTogYSBmYWlsZWQgZmlyc3Qgc3RhcnQgc3RpbGwgaGFzIHNvbWV0aGluZyB0byBvcGVuDQpzdGFydCAiIiAiJVBBUkVOVCVcJU5FVyVcT3BlbnNreS5leGUiDQpwaW5nIC1uIDYgMTI3LjAuMC4xID5udWwNCmRlbCAvZiAvcSAiJVpJUCUiID5udWwgMj4mMQ0KZXhpdCAvYiAwDQo6Z2l2ZXVwDQo+PiAiJVBBUkVOVCVcdXBkYXRlLmxvZyIgZWNobyB1cGRhdGUgZGlkIG5vdCBhcHBseTogJURBVEUlICVUSU1FJQ0KZXhpdCAvYiAxDQo='))
+          $root = Join-Path $env:RUNNER_TEMP 'upd'
+          $parentB = Join-Path $root 'EAGLE-B'
+          New-Item -ItemType Directory -Force -Path (Join-Path $parentB 'Opensky-0.6.30-win-x64') | Out-Null
+          Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $parentB 'Opensky-0.6.30-win-x64\Opensky.exe') -Force
+          $bat = $tpl.Replace('__ZIP__', (Join-Path $root 'noexe.zip')).Replace('__PARENT__', $parentB).Replace('__NEW__', 'Opensky-0.6.31-win-x64').Replace('__VERSION__', '0.6.31')
+          $helper = Join-Path $root 'helper-B.bat'
+          Set-Content -Path $helper -Value $bat -Encoding ascii -NoNewline
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('"' + $helper + '"') -NoNewWindow -Wait -PassThru
+          $log = Join-Path $parentB 'update.log'
+          if (-not (Test-Path $log)) { Write-Error 'helper did not log the refusal'; exit 1 }
+          $text = Get-Content $log -Raw
+          Write-Output $text
+          if ($text -notmatch 'did not apply') { Write-Error 'refusal was not logged'; exit 1 }
+          if (-not (Test-Path (Join-Path $parentB 'Opensky-0.6.30-win-x64\Opensky.exe'))) { Write-Error 'old folder damaged by a refused update'; exit 1 }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @('### Case B', '```', 'refused and logged', 'old folder intact', '```')
+
+      - name: Case C - a truncated zip is refused
+        shell: pwsh
+        run: |
+          $tpl = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('QGVjaG8gb2ZmDQpzZXRsb2NhbCBlbmFibGVkZWxheWVkZXhwYW5zaW9uDQpyZW0gV3JpdHRlbiBieSB0aGUgRUFHTEUgdXBkYXRlci4gQXBwbGllcyBvbmUgc3RhZ2VkIHVwZGF0ZSwgdGhlbiBkZWxldGVzIGl0c2VsZi4NCnNldCAiWklQPV9fWklQX18iDQpzZXQgIlBBUkVOVD1fX1BBUkVOVF9fIg0Kc2V0ICJORVc9X19ORVdfXyINCnJlbSB3YWl0IGZvciB0aGUgcnVubmluZyBhcHAgdG8gZXhpdCwgdXAgdG8gdHdvIG1pbnV0ZXMNCnNldCAvYSB0cmllcz0wDQo6d2FpdA0KdGFza2xpc3QgL2ZpICJpbWFnZW5hbWUgZXEgT3BlbnNreS5leGUiIHwgZmluZCAvaSAiT3BlbnNreS5leGUiID5udWwgJiYgKA0KICBzZXQgL2EgdHJpZXMrPTENCiAgaWYgIXRyaWVzISBHRVEgNjAgZ290byBnaXZldXANCiAgcGluZyAtbiAzIDEyNy4wLjAuMSA+bnVsDQogIGdvdG8gd2FpdA0KKQ0KcG93ZXJzaGVsbCAtTm9Qcm9maWxlIC1FeGVjdXRpb25Qb2xpY3kgQnlwYXNzIC1Db21tYW5kICJFeHBhbmQtQXJjaGl2ZSAtTGl0ZXJhbFBhdGggJyVaSVAlJyAtRGVzdGluYXRpb25QYXRoICclUEFSRU5UJScgLUZvcmNlIiA+PiIlUEFSRU5UJVx1cGRhdGUubG9nIiAyPiYxDQppZiBub3QgZXhpc3QgIiVQQVJFTlQlXCVORVclXE9wZW5za3kuZXhlIiBnb3RvIGdpdmV1cA0KPiAiJVBBUkVOVCVcJU5FVyVcVkVSU0lPTi50eHQiIGVjaG8gX19WRVJTSU9OX18NCnJlbSBsZWF2ZSB0aGUgb2xkIGZvbGRlciBpbiBwbGFjZTogYSBmYWlsZWQgZmlyc3Qgc3RhcnQgc3RpbGwgaGFzIHNvbWV0aGluZyB0byBvcGVuDQpzdGFydCAiIiAiJVBBUkVOVCVcJU5FVyVcT3BlbnNreS5leGUiDQpwaW5nIC1uIDYgMTI3LjAuMC4xID5udWwNCmRlbCAvZiAvcSAiJVpJUCUiID5udWwgMj4mMQ0KZXhpdCAvYiAwDQo6Z2l2ZXVwDQo+PiAiJVBBUkVOVCVcdXBkYXRlLmxvZyIgZWNobyB1cGRhdGUgZGlkIG5vdCBhcHBseTogJURBVEUlICVUSU1FJQ0KZXhpdCAvYiAxDQo='))
+          $root = Join-Path $env:RUNNER_TEMP 'upd'
+          $parentC = Join-Path $root 'EAGLE-C'
+          New-Item -ItemType Directory -Force -Path (Join-Path $parentC 'Opensky-0.6.30-win-x64') | Out-Null
+          Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $parentC 'Opensky-0.6.30-win-x64\Opensky.exe') -Force
+          $bat = $tpl.Replace('__ZIP__', (Join-Path $root 'truncated.zip')).Replace('__PARENT__', $parentC).Replace('__NEW__', 'Opensky-0.6.31-win-x64').Replace('__VERSION__', '0.6.31')
+          $helper = Join-Path $root 'helper-C.bat'
+          Set-Content -Path $helper -Value $bat -Encoding ascii -NoNewline
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('"' + $helper + '"') -NoNewWindow -Wait -PassThru
+          $log = Join-Path $parentC 'update.log'
+          if (-not (Test-Path $log)) { Write-Error 'helper did not log the refusal'; exit 1 }
+          $text = Get-Content $log -Raw
+          if ($text -notmatch 'did not apply') { Write-Error 'refusal was not logged'; exit 1 }
+          if (-not (Test-Path (Join-Path $parentC 'Opensky-0.6.30-win-x64\Opensky.exe'))) { Write-Error 'old folder damaged by a refused update'; exit 1 }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value @('### Case C', '```', 'truncated zip refused and logged', 'old folder intact', '```')
