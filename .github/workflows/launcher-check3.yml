@@ -1,4 +1,4 @@
-name: launcher-check4
+name: launcher-check5
 on:
   workflow_dispatch:
 jobs:
@@ -23,7 +23,7 @@ jobs:
             $app = Join-Path $dir $c.folder
             New-Item -ItemType Directory -Force -Path $app | Out-Null
             [IO.File]::WriteAllBytes((Join-Path $dir '1 - START EAGLE.bat'), [Convert]::FromBase64String($batB64))
-            Copy-Item (Join-Path $env:SystemRoot 'System32\cmd.exe') (Join-Path $app 'Opensky.exe') -Force
+            Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $app 'Opensky.exe') -Force
             if ($c.version) { Set-Content -Path (Join-Path $app 'VERSION.txt') -Value $c.version -Encoding ascii }
             Write-Output ("built " + $dir)
           }
@@ -36,7 +36,12 @@ jobs:
           if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'A-match.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'A-match.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
@@ -52,7 +57,12 @@ jobs:
           if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'B-mismatch.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
@@ -69,7 +79,12 @@ jobs:
           if (-not (Test-Path $empty)) { New-Item -ItemType File -Force -Path $empty | Out-Null }
           $outFile = Join-Path $env:RUNNER_TEMP 'C-noversion.out.txt'
           $errFile = Join-Path $env:RUNNER_TEMP 'C-noversion.err.txt'
-          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -Wait -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','"1 - START EAGLE.bat"' -WorkingDirectory $dir -NoNewWindow -PassThru -RedirectStandardInput $empty -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          $deadline = (Get-Date).AddSeconds(120)
+          while (-not $p.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Error 'launcher did not finish within 120 seconds'; exit 1 }
+          Start-Sleep -Milliseconds 500
+          Get-Process Opensky -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           $out = (Get-Content $outFile -Raw) + "`n" + (Get-Content $errFile -Raw)
           Write-Output $out
           Write-Output ("EXIT=" + $p.ExitCode)
