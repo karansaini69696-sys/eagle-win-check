@@ -23,6 +23,8 @@ jobs:
           Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $stage 'Opensky.exe') -Force
           Set-Content -Path (Join-Path $stage 'VERSION.txt') -Value '0.6.31' -Encoding ascii
           Compress-Archive -Path (Join-Path $root 'stage\Opensky-0.6.31-win-x64') -DestinationPath (Join-Path $root 'good.zip') -Force
+          # a copy nobody hands to a helper: case A deletes the zip it applied
+          Copy-Item (Join-Path $root 'good.zip') (Join-Path $root 'good-ref.zip') -Force
           # a zip that unpacks without an exe in it
           $stage2 = Join-Path $root 'stage2\Opensky-0.6.31-win-x64'
           New-Item -ItemType Directory -Force -Path $stage2 | Out-Null
@@ -92,7 +94,7 @@ jobs:
           $parentC = Join-Path $root 'EAGLE-C'
           New-Item -ItemType Directory -Force -Path (Join-Path $parentC 'Opensky-0.6.30-win-x64') | Out-Null
           Copy-Item (Join-Path $env:SystemRoot 'System32\hostname.exe') (Join-Path $parentC 'Opensky-0.6.30-win-x64\Opensky.exe') -Force
-          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'good.zip')).Hash.ToLower()
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'good-ref.zip')).Hash.ToLower()
           $bat = $tpl.Replace('__ZIP__', (Join-Path $root 'truncated.zip')).Replace('__PARENT__', $parentC).Replace('__NEW__', 'Opensky-0.6.31-win-x64').Replace('__VERSION__', '0.6.31').Replace('__SHA__', $sha)
           $helper = Join-Path $root 'helper-C.bat'
           Set-Content -Path $helper -Value $bat -Encoding ascii -NoNewline
